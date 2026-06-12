@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mission UPSC Command Centre V2</title>
+  <style>
+    :root{
+      --bg:#f6f1e7;
+      --bg2:#edf4ef;
+      --card:#fffdf7;
+      --text:#102a43;
+      --muted:#617489;
+      --primary:#102a43;
+      --accent:#c9a227;
+      --green:#2f6f4e;
+      --red:#b42318;
+      --line:#e6ddca;
+      --shadow:0 16px 40px rgba(16,42,67,.12);
+      --soft:#f0eadc;
+    }
+    html[data-theme="dark"]{
+      --bg:#081827;
+      --bg2:#102a43;
+      --card:#122c43;
+      --text:#eef6ff;
+      --muted:#a9bbcb;
+      --primary:#071320;
+      --accent:#e0b63e;
+      --green:#6fce94;
+      --red:#ff7a70;
+      --line:#24445e;
+      --shadow:0 16px 40px rgba(0,0,0,.35);
+      --soft:#183954;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,Segoe UI,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(201,162,39,.18), transparent 28%),
+        linear-gradient(135deg,var(--bg),var(--bg2));
+      min-height:100vh;
+    }
+    .mobileTop{display:none}
+    .app{display:flex;min-height:100vh}
+    aside{
+      width:286px;background:linear-gradient(180deg,var(--primary),#0b2135);
+      color:white;padding:22px;position:fixed;inset:0 auto 0 0;overflow:auto;z-index:10;
+    }
+    .brand{
+      display:flex;gap:12px;align-items:center;margin-bottom:22px;
+      padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.12)
+    }
+    .logo{
+      width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--accent),#fff1a8);
+      display:grid;place-items:center;color:#102a43;font-weight:1000;font-size:22px;
+    }
+    .brand h2{margin:0;font-size:20px;line-height:1.1}
+    .brand p{margin:4px 0 0;color:#c8d7e5;font-size:12px;font-weight:700}
+    .nav button{
+      width:100%;border:0;background:transparent;color:#dbe8f2;text-align:left;
+      padding:13px 12px;border-radius:14px;margin:4px 0;font-weight:800;cursor:pointer;
+      display:flex;align-items:center;gap:10px;font-size:14px;
+    }
+    .nav button.active,.nav button:hover{background:rgba(255,255,255,.13);color:white}
+    .sideFooter{font-size:12px;color:#b7c7d6;margin-top:20px;line-height:1.5}
+    main{margin-left:286px;width:calc(100% - 286px);padding:28px}
+    .topbar{
+      display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px
+    }
+    .title h1{margin:0;font-size:32px;letter-spacing:-.5px}
+    .sub{color:var(--muted);margin-top:5px;font-weight:650}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .card{
+      background:rgba(255,253,247,.88);border:1px solid var(--line);
+      border-radius:24px;padding:18px;box-shadow:var(--shadow);backdrop-filter:blur(10px)
+    }
+    html[data-theme="dark"] .card{background:rgba(18,44,67,.88)}
+    .stat{position:relative;overflow:hidden}
+    .stat:after{
+      content:"";position:absolute;right:-30px;top:-35px;width:100px;height:100px;border-radius:50%;
+      background:rgba(201,162,39,.17)
+    }
+    .stat b{font-size:31px;display:block;margin-top:8px}
+    .stat small{color:var(--muted);font-weight:900}
+    .section{display:none}
+    .section.active{display:block}
+    .two{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin-top:16px}
+    .three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+    input,select,textarea{
+      width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:14px;
+      background:var(--card);color:var(--text);font:inherit;margin:6px 0 10px;outline:none;
+    }
+    input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(201,162,39,.12)}
+    textarea{min-height:120px;resize:vertical}
+    .btn{
+      border:0;border-radius:14px;padding:11px 15px;font-weight:950;cursor:pointer;
+      background:var(--primary);color:white;margin:4px 4px 4px 0
+    }
+    .btn.gold{background:var(--accent);color:#1b1b1b}
+    .btn.green{background:var(--green);color:white}
+    .btn.danger{background:var(--red)}
+    .btn.ghost{background:var(--soft);color:var(--text)}
+    .list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+    .item{
+      background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px
+    }
+    .item h3{margin:0 0 7px;font-size:17px}
+    .pill{
+      display:inline-block;background:rgba(47,111,78,.12);color:var(--green);padding:5px 9px;
+      border-radius:999px;font-size:12px;font-weight:950;margin:2px
+    }
+    .editor{
+      min-height:250px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+      padding:15px;outline:none;margin-top:10px
+    }
+    .toolbar button{padding:8px 10px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;cursor:pointer}
+    .quote{font-size:21px;font-weight:950;line-height:1.35;color:var(--green)}
+    .timer{
+      text-align:center;padding:26px;border-radius:22px;background:linear-gradient(135deg,rgba(201,162,39,.20),rgba(47,111,78,.15));
+      border:1px solid var(--line)
+    }
+    .timerTime{font-size:56px;font-weight:1000;letter-spacing:-1px;margin:10px 0}
+    .progressWrap{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin:12px 0}
+    .progressBar{height:100%;width:0%;background:var(--green);transition:.3s}
+    .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .column{background:rgba(0,0,0,.03);border:1px dashed var(--line);border-radius:18px;padding:12px;min-height:180px}
+    .column h3{margin-top:0}
+    a{color:var(--green);font-weight:850}
+    @media(max-width:950px){
+      .mobileTop{
+        display:flex;position:sticky;top:0;z-index:20;background:var(--primary);color:white;
+        padding:12px 16px;justify-content:space-between;align-items:center
+      }
+      aside{transform:translateX(-105%);transition:.25s;width:285px}
+      aside.open{transform:translateX(0)}
+      main{margin-left:0;width:100%;padding:16px}
+      .grid,.two,.three,.kanban{grid-template-columns:1fr}
+      .topbar{display:block}
+      .title h1{font-size:26px}
+    }
+  </style>
+</head>
+<body>
+<div class="mobileTop">
+  <b>Mission UPSC</b>
+  <button class="btn gold" onclick="toggleMenu()">☰ Menu</button>
+</div>
+
+<div class="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="logo">UP</div>
+      <div>
+        <h2>Mission UPSC</h2>
+        <p>Command Centre V2</p>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="active" onclick="show('dashboard',this)">🏠 Dashboard</button>
+      <button onclick="show('notes',this)">📚 Notes Library</button>
+      <button onclick="show('planner',this)">📅 Planner</button>
+      <button onclick="show('syllabus',this)">🎯 Syllabus</button>
+      <button onclick="show('current',this)">📰 Current Affairs</button>
+      <button onclick="show('telegram',this)">✈️ Telegram Vault</button>
+      <button onclick="show('tests',this)">📊 Mock Analysis</button>
+      <button onclick="show('revision',this)">🔄 Revision</button>
+      <button onclick="show('resources',this)">🎥 Resources</button>
+      <button onclick="show('settings',this)">⚙️ Settings</button>
+    </div>
+    <div class="sideFooter">Built for one mission: consistency, clarity and LBSNAA mindset.</div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="title">
+        <h1 id="pageTitle">Dashboard</h1>
+        <div class="sub">Your UPSC second brain — notes, news, revision, mock analysis and discipline.</div>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" onclick="toggleTheme()">🌙 / ☀️</button>
+        <button class="btn gold" onclick="downloadBackup()">Backup</button>
+      </div>
+    </div>
+
+    <section id="dashboard" class="section active">
+      <div class="grid">
+        <div class="card stat"><small>Study Streak</small><b id="streak">0 days</b></div>
+        <div class="card stat"><small>Today Tasks</small><b id="taskCount">0</b></div>
+        <div class="card stat"><small>Notes Saved</small><b id="noteCount">0</b></div>
+        <div class="card stat"><small>Mock Average</small><b id="mockAvg">0</b></div>
+      </div>
+
+      <div class="two">
+        <div class="card">
+          <h2>Today’s War Plan</h2>
+          <input id="quickTask" placeholder="Example: Finish Parliament chapter + 25 PYQs" />
+          <button class="btn green" onclick="addTask()">Add Task</button>
+          <div id="todayTasks" class="list"></div>
+        </div>
+
+        <div class="card">
+          <h2>Focus Timer</h2>
+          <div class="timer">
+            <div class="pill">Pomodoro Mode</div>
+            <div id="timerTime" class="timerTime">25:00</div>
+            <div class="progressWrap"><div id="timerBar" class="progressBar"></div></div>
+            <button class="btn green" onclick="startTimer()">Start</button>
+            <button class="btn ghost" onclick="pauseTimer()">Pause</button>
+            <button class="btn danger" onclick="resetTimer()">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="two">
+        <div class="card">
+          <h2>Countdown</h2>
+          <p id="countdown">Set your exam date in Settings.</p>
+          <div class="quote">“Small daily discipline beats emotional motivation.”</div>
+        </div>
+        <div class="card">
+          <h2>Quick Capture</h2>
+          <textarea id="quickCapture" placeholder="Dump any idea, doubt, PYQ point, current affairs thought..."></textarea>
+          <button class="btn green" onclick="saveQuickCapture()">Save to Notes</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="notes" class="section">
+      <div class="two">
+        <div class="card">
+          <h2>Create Note</h2>
+          <input id="noteTitle" placeholder="Note title" />
+          <select id="noteSubject"><option>Polity</option><option>History</option><option>Geography</option><option>Economy</option><option>Environment</option><option>Science & Tech</option><option>Ethics</option><option>Essay</option><option>Current Affairs</option><option>CSAT</option></select>
+          <input id="noteTags" placeholder="Tags: Parliament, Laxmikanth, PYQ" />
+          <div class="toolbar">
+            <button onclick="format('bold')"><b>B</b></button>
+            <button onclick="format('italic')"><i>I</i></button>
+            <button onclick="format('insertUnorderedList')">• List</button>
+            <button onclick="format('h2')">Heading</button>
+          </div>
+          <div id="noteBody" class="editor" contenteditable="true">Start writing your UPSC note here...</div>
+          <button class="btn green" onclick="saveNote()">Save Note</button>
+        </div>
+        <div class="card">
+          <h2>Saved Notes</h2>
+          <input id="noteSearch" oninput="renderNotes()" placeholder="Search notes..." />
+          <div id="notesList" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="planner" class="section">
+      <div class="card">
+        <h2>Daily Planner</h2>
+        <div class="kanban">
+          <div class="column"><h3>Morning</h3><textarea id="morningPlan"></textarea></div>
+          <div class="column"><h3>Afternoon</h3><textarea id="afternoonPlan"></textarea></div>
+          <div class="column"><h3>Night</h3><textarea id="nightPlan"></textarea></div>
+        </div>
+        <button class="btn green" onclick="savePlanner()">Save Planner</button>
+      </div>
+    </section>
+
+    <section id="syllabus" class="section">
+      <div class="card">
+        <h2>Syllabus Tracker</h2>
+        <div class="three">
+          <input id="topicName" placeholder="Topic: Parliament / Mughal / Inflation" />
+          <select id="topicSubject"><option>Polity</option><option>History</option><option>Geography</option><option>Economy</option><option>Environment</option><option>Science & Tech</option><option>Ethics</option><option>CSAT</option></select>
+          <select id="topicStatus"><option>Not Started</option><option>In Progress</option><option>Completed</option><option>Revision Needed</option></select>
+        </div>
+        <button class="btn green" onclick="addTopic()">Add Topic</button>
+        <div id="syllabusList" class="list"></div>
+      </div>
+    </section>
+
+    <section id="current" class="section">
+      <div class="two">
+        <div class="card">
+          <h2>Current Affairs Converter</h2>
+          <input id="newsTitle" placeholder="News title" />
+          <select id="newsPaper"><option>GS1</option><option>GS2</option><option>GS3</option><option>GS4</option><option>Essay</option><option>Prelims Fact</option></select>
+          <textarea id="newsBody" placeholder="Write: context, UPSC relevance, prelims facts, mains angle, possible question..."></textarea>
+          <button class="btn green" onclick="saveNews()">Save News</button>
+        </div>
+        <div class="card">
+          <h2>Trusted Quick Links</h2>
+          <div class="list">
+            <a class="item" target="_blank" href="https://pib.gov.in/">PIB</a>
+            <a class="item" target="_blank" href="https://prsindia.org/">PRS India</a>
+            <a class="item" target="_blank" href="https://www.rbi.org.in/">RBI</a>
+            <a class="item" target="_blank" href="https://www.thehindu.com/">The Hindu</a>
+            <a class="item" target="_blank" href="https://indianexpress.com/">Indian Express</a>
+          </div>
+        </div>
+      </div>
+      <div id="newsList" class="list"></div>
+    </section>
+
+    <section id="telegram" class="section">
+      <div class="card">
+        <h2>Telegram Vault</h2>
+        <div class="three">
+          <input id="tgName" placeholder="Channel / Post name" />
+          <input id="tgLink" placeholder="Telegram link" />
+          <select id="tgSubject"><option>Polity</option><option>History</option><option>Economy</option><option>Current Affairs</option><option>Test Series</option><option>General</option></select>
+        </div>
+        <button class="btn green" onclick="saveTelegram()">Save Telegram Link</button>
+        <div id="telegramList" class="list"></div>
+      </div>
+    </section>
+
+    <section id="tests" class="section">
+      <div class="card">
+        <h2>Mock Test Analysis</h2>
+        <div class="three">
+          <input id="testName" placeholder="Mock name" />
+          <input id="testScore" type="number" placeholder="Score" />
+          <input id="testAccuracy" type="number" placeholder="Accuracy %" />
+        </div>
+        <textarea id="testMistakes" placeholder="Mistakes / weak areas / silly errors / topics to revise"></textarea>
+        <button class="btn green" onclick="saveTest()">Save Test</button>
+        <div id="testList" class="list"></div>
+      </div>
+    </section>
+
+    <section id="revision" class="section">
+      <div class="card">
+        <h2>Revision System</h2>
+        <div class="three">
+          <input id="revTopic" placeholder="Topic to revise" />
+          <input id="revDate" type="date" />
+          <select id="revCycle"><option>1 Day</option><option>7 Days</option><option>15 Days</option><option>30 Days</option><option>60 Days</option></select>
+        </div>
+        <button class="btn green" onclick="saveRevision()">Add Revision</button>
+        <div id="revisionList" class="list"></div>
+      </div>
+    </section>
+
+    <section id="resources" class="section">
+      <div class="card">
+        <h2>Resource Library</h2>
+        <div class="three">
+          <input id="resName" placeholder="Book / YouTube / PDF / Website name" />
+          <input id="resLink" placeholder="Link" />
+          <select id="resType"><option>Book</option><option>PDF</option><option>YouTube</option><option>Website</option><option>Coaching</option></select>
+        </div>
+        <button class="btn green" onclick="saveResource()">Save Resource</button>
+        <div id="resourceList" class="list"></div>
+      </div>
+    </section>
+
+    <section id="settings" class="section">
+      <div class="card">
+        <h2>Settings</h2>
+        <label>Your Name</label><input id="studentName" placeholder="Vignesh" />
+        <label>Exam Date</label><input id="examDate" type="date" />
+        <label>Daily Study Target Hours</label><input id="targetHours" type="number" placeholder="8" />
+        <button class="btn green" onclick="saveSettings()">Save Settings</button>
+        <button class="btn danger" onclick="clearAll()">Clear All Data</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const get = key => JSON.parse(localStorage.getItem(key) || "[]");
+  const set = (key,val) => localStorage.setItem(key, JSON.stringify(val));
+
+  let timerSeconds=1500, timerTotal=1500, timerInterval=null;
+
+  function toggleMenu(){ $('sidebar').classList.toggle('open'); }
+  function toggleTheme(){
+    const html=document.documentElement;
+    const next=html.getAttribute('data-theme')==='dark'?'light':'dark';
+    html.setAttribute('data-theme',next);
+    localStorage.setItem('theme',next);
+  }
+  function show(id,btn){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+    $(id).classList.add('active'); btn.classList.add('active');
+    $('pageTitle').innerText = btn.innerText.replace(/[^\w\s]/g,'').trim();
+    $('sidebar').classList.remove('open');
+    refresh();
+  }
+  function format(cmd){
+    if(cmd==='h2') document.execCommand('formatBlock', false, 'h2');
+    else document.execCommand(cmd,false,null);
+  }
+
+  function startTimer(){
+    if(timerInterval) return;
+    timerInterval=setInterval(()=>{
+      timerSeconds--;
+      updateTimer();
+      if(timerSeconds<=0){
+        pauseTimer();
+        alert('Pomodoro complete! Take a short break.');
+      }
+    },1000);
+  }
+  function pauseTimer(){ clearInterval(timerInterval); timerInterval=null; }
+  function resetTimer(){ pauseTimer(); timerSeconds=1500; timerTotal=1500; updateTimer(); }
+  function updateTimer(){
+    const m=String(Math.floor(timerSeconds/60)).padStart(2,'0');
+    const s=String(timerSeconds%60).padStart(2,'0');
+    $('timerTime').innerText=`${m}:${s}`;
+    $('timerBar').style.width=`${100-((timerSeconds/timerTotal)*100)}%`;
+  }
+
+  function addTask(){
+    if(!$('quickTask').value.trim()) return;
+    const tasks=get('tasks');
+    tasks.push({text:$('quickTask').value,done:false,date:new Date().toLocaleDateString()});
+    set('tasks',tasks); $('quickTask').value=''; refresh();
+  }
+  function toggleTask(i){const a=get('tasks');a[i].done=!a[i].done;set('tasks',a);refresh()}
+  function del(key,i){const a=get(key);a.splice(i,1);set(key,a);refresh()}
+
+  function saveNote(){
+    const notes=get('notes');
+    notes.unshift({title:$('noteTitle').value||'Untitled',subject:$('noteSubject').value,tags:$('noteTags').value,body:$('noteBody').innerHTML,date:new Date().toLocaleDateString()});
+    set('notes',notes); $('noteTitle').value=''; $('noteTags').value=''; $('noteBody').innerHTML=''; refresh();
+  }
+  function saveQuickCapture(){
+    if(!$('quickCapture').value.trim()) return;
+    const notes=get('notes');
+    notes.unshift({title:'Quick Capture',subject:'General',tags:'quick',body:$('quickCapture').value,date:new Date().toLocaleDateString()});
+    set('notes',notes); $('quickCapture').value=''; refresh();
+  }
+  function renderNotes(){
+    const q=($('noteSearch')?.value||'').toLowerCase();
+    $('notesList').innerHTML=get('notes').filter(n=>(n.title+n.subject+n.tags+n.body).toLowerCase().includes(q)).map((n,i)=>`
+      <div class="item"><h3>${n.title}</h3><span class="pill">${n.subject}</span><span class="pill">${n.date}</span><p>${n.tags}</p><div>${n.body}</div><button class="btn danger" onclick="del('notes',${i})">Delete</button></div>`).join('');
+  }
+  function savePlanner(){
+    localStorage.setItem('planner', JSON.stringify({m:$('morningPlan').value,a:$('afternoonPlan').value,n:$('nightPlan').value}));
+    alert('Planner saved');
+  }
+  function loadPlanner(){
+    const p=JSON.parse(localStorage.getItem('planner')||'{}');
+    $('morningPlan').value=p.m||''; $('afternoonPlan').value=p.a||''; $('nightPlan').value=p.n||'';
+  }
+  function addTopic(){
+    if(!$('topicName').value.trim()) return;
+    const a=get('topics'); a.push({name:$('topicName').value,subject:$('topicSubject').value,status:$('topicStatus').value});
+    set('topics',a); $('topicName').value=''; refresh();
+  }
+  function saveNews(){
+    const a=get('news'); a.unshift({title:$('newsTitle').value,paper:$('newsPaper').value,body:$('newsBody').value,date:new Date().toLocaleDateString()});
+    set('news',a); $('newsTitle').value=''; $('newsBody').value=''; refresh();
+  }
+  function saveTelegram(){
+    const a=get('telegram'); a.unshift({name:$('tgName').value,link:$('tgLink').value,subject:$('tgSubject').value});
+    set('telegram',a); $('tgName').value=''; $('tgLink').value=''; refresh();
+  }
+  function saveTest(){
+    const a=get('tests'); a.unshift({name:$('testName').value,score:+$('testScore').value||0,accuracy:+$('testAccuracy').value||0,mistakes:$('testMistakes').value,date:new Date().toLocaleDateString()});
+    set('tests',a); $('testName').value=''; $('testScore').value=''; $('testAccuracy').value=''; $('testMistakes').value=''; refresh();
+  }
+  function saveRevision(){
+    const a=get('revision'); a.unshift({topic:$('revTopic').value,date:$('revDate').value,cycle:$('revCycle').value,done:false});
+    set('revision',a); $('revTopic').value=''; $('revDate').value=''; refresh();
+  }
+  function saveResource(){
+    const a=get('resources'); a.unshift({name:$('resName').value,link:$('resLink').value,type:$('resType').value});
+    set('resources',a); $('resName').value=''; $('resLink').value=''; refresh();
+  }
+  function saveSettings(){
+    localStorage.setItem('settings', JSON.stringify({name:$('studentName').value,exam:$('examDate').value,target:$('targetHours').value}));
+    refresh(); alert('Settings saved');
+  }
+  function refresh(){
+    const tasks=get('tasks'), notes=get('notes'), tests=get('tests');
+    $('taskCount').innerText=tasks.length;
+    $('noteCount').innerText=notes.length;
+    $('mockAvg').innerText=tests.length ? Math.round(tests.reduce((s,t)=>s+t.score,0)/tests.length) : 0;
+    $('streak').innerText=(localStorage.getItem('streak')||0)+' days';
+    $('todayTasks').innerHTML=tasks.map((t,i)=>`<div class="item"><input type="checkbox" ${t.done?'checked':''} onclick="toggleTask(${i})"> <b>${t.text}</b><br><span class="pill">${t.date}</span><button class="btn danger" onclick="del('tasks',${i})">Delete</button></div>`).join('');
+    renderNotes();
+    $('syllabusList').innerHTML=get('topics').map((t,i)=>`<div class="item"><h3>${t.name}</h3><span class="pill">${t.subject}</span><span class="pill">${t.status}</span><button class="btn danger" onclick="del('topics',${i})">Delete</button></div>`).join('');
+    $('newsList').innerHTML=get('news').map((n,i)=>`<div class="item"><h3>${n.title}</h3><span class="pill">${n.paper}</span><span class="pill">${n.date}</span><p>${n.body}</p><button class="btn danger" onclick="del('news',${i})">Delete</button></div>`).join('');
+    $('telegramList').innerHTML=get('telegram').map((t,i)=>`<div class="item"><h3>${t.name}</h3><span class="pill">${t.subject}</span><p><a target="_blank" href="${t.link}">${t.link}</a></p><button class="btn danger" onclick="del('telegram',${i})">Delete</button></div>`).join('');
+    $('testList').innerHTML=tests.map((t,i)=>`<div class="item"><h3>${t.name}</h3><span class="pill">Score: ${t.score}</span><span class="pill">Accuracy: ${t.accuracy}%</span><span class="pill">${t.date}</span><p>${t.mistakes}</p><button class="btn danger" onclick="del('tests',${i})">Delete</button></div>`).join('');
+    $('revisionList').innerHTML=get('revision').map((r,i)=>`<div class="item"><h3>${r.topic}</h3><span class="pill">${r.date}</span><span class="pill">${r.cycle||''}</span><button class="btn danger" onclick="del('revision',${i})">Delete</button></div>`).join('');
+    $('resourceList').innerHTML=get('resources').map((r,i)=>`<div class="item"><h3>${r.name}</h3><span class="pill">${r.type}</span><p><a target="_blank" href="${r.link}">${r.link}</a></p><button class="btn danger" onclick="del('resources',${i})">Delete</button></div>`).join('');
+
+    const s=JSON.parse(localStorage.getItem('settings')||'{}');
+    $('studentName').value=s.name||''; $('examDate').value=s.exam||''; $('targetHours').value=s.target||'';
+    if(s.exam){
+      const days=Math.ceil((new Date(s.exam)-new Date())/(1000*60*60*24));
+      $('countdown').innerText = days>=0 ? `${days} days remaining for your exam.` : 'Exam date passed.';
+    }
+  }
+  function downloadBackup(){
+    const data={};
+    Object.keys(localStorage).forEach(k=>data[k]=localStorage.getItem(k));
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='upsc-command-centre-v2-backup.json'; a.click();
+  }
+  function clearAll(){ if(confirm('Delete all saved UPSC data?')){localStorage.clear();location.reload();} }
+
+  document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'light');
+  loadPlanner(); refresh(); updateTimer();
+</script>
+</body>
+</html>
